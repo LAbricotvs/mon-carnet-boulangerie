@@ -158,8 +158,8 @@ $('joinFamilyForm').onsubmit=async e=>{
  try{const {error}=await db.rpc('join_family_with_code',{p_code:$('familyCode').value.trim()});if(error)throw error;$('familyCode').value='';msg('familyMsg','Famille rejointe !');await loadFamily()}
  catch(err){msg('familyMsg',err.message)}finally{b.disabled=false}
 };
-$('authForm').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)msg('authMsg',error.message);else show(data.user)};
+$('authForm').onsubmit=async e=>{e.preventDefault();const form=$('authForm'),button=form.querySelector('button[type="submit"]');button.disabled=true;msg('authMsg','Connexion en cours…');try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('authMsg',error.message);return}msg('authMsg','Connexion réussie…');show(data.user)}catch(err){console.error('Erreur de connexion',err);msg('authMsg','La connexion a échoué : '+(err?.message||'erreur réseau. Vérifie ta connexion puis réessaie.'))}finally{button.disabled=false}};
 $('signup').onclick=async()=>{const {data,error}=await db.auth.signUp({email:$('email').value,password:$('password').value});if(error)msg('authMsg',error.message);else if(data.session)show(data.user);else msg('authMsg','Compte créé. Vérifiez votre e-mail pour confirmer votre inscription.')};
 
 initSoundSettings();db.auth.getSession().then(({data})=>{if(data.session)show(data.session.user)});db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'){location.reload();return}if(s&&!user)show(s.user)});
-if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=35',{updateViaCache:'none'});await reg.update()}catch(e){console.warn('Mise à jour hors ligne indisponible',e)}});
+if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=36',{updateViaCache:'none'});await reg.update()}catch(e){console.warn('Mise à jour hors ligne indisponible',e)}});
