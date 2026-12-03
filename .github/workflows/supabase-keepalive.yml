@@ -1,0 +1,30 @@
+name: Supabase keepalive
+
+on:
+  schedule:
+    # Trois lectures quotidiennes pour éviter que le projet reste inactif.
+    - cron: "0 8,14,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase database
+        env:
+          SUPABASE_URL: https://bttwplgymbcfahtyddmh.supabase.co
+          SUPABASE_KEY: sb_publishable_GT6NcPnrv02i5R-WHofvWw_3JRb7YGX
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error --get \
+            "${SUPABASE_URL}/rest/v1/keepalive" \
+            --data-urlencode "select=id" \
+            --data-urlencode "limit=1" \
+            --header "apikey: ${SUPABASE_KEY}" \
+            --header "Accept: application/json")"
+          echo "Réponse Supabase : ${response}"
+          echo "${response}" | grep -q '"id":1'
+          echo "Keepalive Supabase réussi."
